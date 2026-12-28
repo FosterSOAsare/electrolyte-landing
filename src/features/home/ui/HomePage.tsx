@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { HouseMap } from '../../house-map/ui/HouseMap'
 import { FaultFinder } from '../../fault-finder/ui/FaultFinder'
 import type { Job } from '../../quote/data/jobs'
-import { ServiceGrid } from '../../services/ui/ServiceGrid'
 import { BusinessWork } from './BusinessWork'
 import { Credentials } from './Credentials'
 import { HomeFooter } from './HomeFooter'
@@ -12,6 +11,7 @@ import { HowItWorks } from './HowItWorks'
 import { MobileCallBar } from './MobileCallBar'
 import { Questions } from './Questions'
 import { Reviews } from './Reviews'
+import { ServicesSection } from './ServicesSection'
 import { SiteHeader } from './SiteHeader'
 import { WarningSigns } from './WarningSigns'
 
@@ -25,16 +25,7 @@ export function HomePage() {
       <HomeHero />
       <main>
         <Credentials />
-        <section id="services" aria-labelledby="services-title" className="overflow-x-clip py-20 lg:py-32">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <h2 id="services-title" className="type-headline text-display">
-              What do you need done?
-            </h2>
-            <div className="mt-10 lg:mt-14">
-              <ServiceGrid quoteHref="#quote" onChoose={setJob} />
-            </div>
-          </div>
-        </section>
+        <ServicesSection onChoose={setJob} />
 
         <section id="rooms" aria-labelledby="rooms-title" className="overflow-hidden bg-ink py-20 text-white lg:py-28 [&_:focus-visible]:outline-white">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">

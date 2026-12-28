@@ -3,62 +3,50 @@ import { useCallback, useRef } from 'react'
 import type { Job } from '../../quote/data/jobs'
 import { services } from '../data/services'
 import { ServiceTile } from './ServiceTile'
-import { ARC_MARGIN, useElectricity } from './useElectricity'
 
 type ServiceGridProps = {
   quoteHref: string
   onChoose?: (job: Job) => void
+  /** Says when every tile is switched on, and when one goes dark again. */
+  onAllLit?: (allLit: boolean) => void
 }
 
-const STRIKE_GAP_MS = 230
+const LIGHT_GAP_MS = 230
 
-/** Tiles tumble in dark and snap together, then lightning jumps between them and switches each one on. */
-export function ServiceGrid({ quoteHref, onChoose }: ServiceGridProps) {
+/** Tiles tumble in dark and snap together, then switch on one after another. */
+export function ServiceGrid({ quoteHref, onChoose, onAllLit }: ServiceGridProps) {
   const still = useReducedMotion() ?? false
-  const { canvas, strike, heat } = useElectricity()
-  const tiles = useRef<HTMLElement[]>([])
-  const nextStrike = useRef(0)
+  const nextLight = useRef(0)
+  const lit = useRef(new Set<number>())
 
-  // Tiles in one row land together, so their strikes are spaced out.
-  const land = useCallback(
-    (index: number, tile: HTMLElement, light: () => void) => {
-      tiles.current[index] = tile
-      const now = performance.now()
-      const at = Math.max(now, nextStrike.current)
-      nextStrike.current = at + STRIKE_GAP_MS
-      setTimeout(() => {
-        if (!tile.isConnected) return
-        strike(tiles.current[index - 1] ?? null, tile)
-        light()
-      }, at - now)
-    },
-    [strike],
-  )
+  // Tiles in one row land together, so their lights are spaced out.
+  const land = useCallback((light: () => void) => {
+    const now = performance.now()
+    const at = Math.max(now, nextLight.current)
+    nextLight.current = at + LIGHT_GAP_MS
+    setTimeout(light, at - now)
+  }, [])
+
+  function countLit(index: number, live: boolean) {
+    if (live) lit.current.add(index)
+    else lit.current.delete(index)
+    onAllLit?.(lit.current.size === services.length)
+  }
 
   return (
-    <div className="relative">
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
-        {services.map((service, index) => (
-          <ServiceTile
-            key={service.title}
-            service={service}
-            index={index}
-            href={quoteHref}
-            still={still}
-            onChoose={() => onChoose?.(service.job)}
-            onLand={land}
-            onHeat={still ? () => {} : heat}
-          />
-        ))}
-      </ul>
-      {!still && (
-        <canvas
-          ref={canvas}
-          aria-hidden="true"
-          style={{ inset: -ARC_MARGIN, width: `calc(100% + ${ARC_MARGIN * 2}px)`, height: `calc(100% + ${ARC_MARGIN * 2}px)` }}
-          className="pointer-events-none absolute z-20 max-w-none"
+    <ul className="group/grid grid gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
+      {services.map((service, index) => (
+        <ServiceTile
+          key={service.title}
+          service={service}
+          index={index}
+          href={quoteHref}
+          still={still}
+          onChoose={() => onChoose?.(service.job)}
+          onLand={land}
+          onLiveChange={(live) => countLit(index, live)}
         />
-      )}
-    </div>
+      ))}
+    </ul>
   )
 }

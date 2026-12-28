@@ -7,6 +7,7 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react'
+import { ArrowRight } from 'lucide-react'
 import { useRef, useState, type PointerEvent } from 'react'
 import type { Service } from '../data/services'
 
@@ -29,14 +30,13 @@ type ServiceTileProps = {
   still: boolean
   onChoose: () => void
   /** Called when the tile lands. The tile lights up when `light` runs. */
-  onLand: (index: number, tile: HTMLElement, light: () => void) => void
-  onHeat: (tile: HTMLElement | null) => void
+  onLand: (light: () => void) => void
+  onLiveChange: (live: boolean) => void
 }
 
-export function ServiceTile({ service, index, href, still, onChoose, onLand, onHeat }: ServiceTileProps) {
+export function ServiceTile({ service, index, href, still, onChoose, onLand, onLiveChange }: ServiceTileProps) {
   const { title, description, photo, span, crop = '' } = service
   const slot = useRef<HTMLLIElement>(null)
-  const tile = useRef<HTMLAnchorElement>(null)
   const landed = useRef(false)
   const [live, setLive] = useState(still)
 
@@ -51,14 +51,19 @@ export function ServiceTile({ service, index, href, still, onChoose, onLand, onH
   const rotateY = useTransform(progress, [0, 1], [flight.rotateY, 0], free)
   const rotateZ = useTransform(progress, [0, 1], [flight.rotateZ, 0], free)
 
+  function light(on: boolean) {
+    setLive(on)
+    onLiveChange(on)
+  }
+
   useMotionValueEvent(progress, 'change', (value) => {
     if (still) return
     if (!landed.current && value > 0.94) {
       landed.current = true
-      onLand(index, tile.current!, () => landed.current && setLive(true))
+      onLand(() => landed.current && light(true))
     } else if (landed.current && value < 0.2) {
       landed.current = false
-      setLive(false)
+      light(false)
     }
   })
 
@@ -84,29 +89,33 @@ export function ServiceTile({ service, index, href, still, onChoose, onLand, onH
   function rest() {
     px.set(0.5)
     py.set(0.5)
-    onHeat(null)
   }
 
   return (
     <li
       ref={slot}
       className={`relative perspective-[1100px] hover:z-10 ${span}`}
-      onPointerEnter={(event) => event.pointerType === 'mouse' && onHeat(tile.current)}
       onPointerMove={follow}
       onPointerLeave={rest}
     >
-      <motion.div style={still ? undefined : { x, y, z, rotateX, rotateY, rotateZ }} className="transform-3d">
+      {/* A tilted link dips behind this wrapper, so the wrapper must not catch the pointer. */}
+      <motion.div style={still ? undefined : { x, y, z, rotateX, rotateY, rotateZ }} className="pointer-events-none transform-3d">
         <motion.a
-          ref={tile}
           href={href}
           onClick={onChoose}
-          onFocus={(event) => event.currentTarget.matches(':focus-visible') && onHeat(event.currentTarget)}
-          onBlur={() => onHeat(null)}
           style={still ? undefined : { rotateX: tiltX, rotateY: tiltY }}
           animate={still ? undefined : { scale: live ? [1, 1.05, 1] : 1 }}
           transition={{ duration: 0.4 }}
-          className="group relative flex h-72 items-end rounded-3xl text-white transform-3d sm:h-80 lg:h-96"
+          className="group pointer-events-auto relative flex h-72 items-end rounded-3xl text-white transform-3d sm:h-80 lg:h-96"
         >
+          {/* The photo's own colours glow onto the page around the tile. */}
+          <span
+            aria-hidden="true"
+            style={{ backgroundImage: `url(${photo.src})` }}
+            className={`absolute inset-x-3 top-6 -bottom-4 -translate-z-px rounded-3xl bg-cover bg-center blur-2xl saturate-150 transition-[opacity,scale] duration-700 ${
+              live ? 'opacity-55 group-hover:scale-105 group-hover:opacity-100 group-focus-visible:opacity-100' : 'opacity-0'
+            }`}
+          />
           <span className="absolute inset-0 overflow-hidden rounded-3xl bg-ink">
             <motion.span
               initial={false}
@@ -123,13 +132,18 @@ export function ServiceTile({ service, index, href, still, onChoose, onLand, onH
               style={{ backgroundImage: cursorLight }}
               className="absolute inset-0 opacity-0 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-100"
             />
+            {/* While one tile is under the cursor, the others step back. */}
+            <span className="absolute inset-0 bg-ink opacity-0 transition-opacity duration-400 pointer-fine:group-has-[a:hover]/grid:opacity-55 pointer-fine:group-hover:opacity-0!" />
           </span>
           <span className="relative flex w-full translate-z-10 flex-wrap items-end justify-between gap-x-6 gap-y-3 p-6 sm:p-7">
             <span>
               <span className="type-headline block text-title">{title}</span>
               <span className="mt-1 block">{description}</span>
             </span>
-            <span className="font-semibold underline decoration-accent decoration-2 underline-offset-6">Get a quote</span>
+            <span className="flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-semibold text-ink transition-colors duration-300 group-hover:bg-accent group-focus-visible:bg-accent">
+              Get a quote
+              <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
+            </span>
           </span>
         </motion.a>
       </motion.div>
