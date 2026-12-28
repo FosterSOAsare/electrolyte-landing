@@ -112,7 +112,7 @@ export function BusinessWork() {
           </div>
         </div>
         <div className="self-center lg:col-span-5">
-          <h2 id="business-title" className="type-headline text-display text-balance">
+          <h2 id="business-title" className="type-headline text-display max-sm:text-[8.2vw] sm:text-balance">
             Open for business, lights on
           </h2>
           {/* Each kind of business lights up with one zone of the room. */}
