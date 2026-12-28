@@ -6,7 +6,6 @@ Run from the project root:
 import argparse, math, sys
 from pathlib import Path
 import bpy
-from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from blender_kit import *  # noqa: E402,F403
@@ -17,52 +16,6 @@ parser.add_argument('--width', type=int, default=1100)
 parser.add_argument('--samples', type=int, default=40)
 parser.add_argument('--only', default='phone,toolbox')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
-
-
-def slab(x, y, z, w, h, depth, radius, mat, bevel=0.03, turn=(0, 0, 0)):
-    """A flat piece with rounded corners, facing the camera. x, y and z are its centre."""
-    outline = []
-    for cx, cz, start in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
-        for step in range(13):
-            angle = math.radians(start + step * 7.5)
-            outline.append((cx * (w / 2 - radius) + math.cos(angle) * radius, cz * (h / 2 - radius) + math.sin(angle) * radius))
-    count = len(outline)
-    verts = [(a, -depth / 2, b) for a, b in outline] + [(a, depth / 2, b) for a, b in outline]
-    faces = [tuple(range(count)), tuple(reversed(range(count, count * 2)))]
-    faces += [(i + count, (i + 1) % count + count, (i + 1) % count, i) for i in range(count)]
-    mesh = bpy.data.meshes.new('slab')
-    mesh.from_pydata(verts, [], faces)
-    thing = bpy.data.objects.new('slab', mesh)
-    thing.location, thing.rotation_euler = (x, y, z), turn
-    scene.collection.objects.link(thing)
-    return finish(thing, mat, min(bevel, depth * 0.45))
-
-
-def lit(name, colour, strength=0.35):
-    """A colour on a screen: it shines a little by itself."""
-    made = material(name, colour, 0.35)
-    shader = next(n for n in made.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    shader.inputs['Emission Color'].default_value = rgb(colour)
-    shader.inputs['Emission Strength'].default_value = strength
-    return made
-
-
-def light(place, power, colour, size):
-    data = bpy.data.lights.new('light', 'AREA')
-    data.color, data.size, data.energy = rgb(colour)[:3], size, power
-    thing = bpy.data.objects.new('light', data)
-    thing.location = place
-    thing.rotation_euler = (-Vector(place)).to_track_quat('-Z', 'Y').to_euler()
-    scene.collection.objects.link(thing)
-
-
-def group(things, place, turn):
-    """Moves and turns several objects as one."""
-    holder = bpy.data.objects.new('holder', None)
-    scene.collection.objects.link(holder)
-    for thing in things:
-        thing.parent = holder
-    holder.location, holder.rotation_euler = place, turn
 
 
 def phone():
@@ -129,50 +82,20 @@ def toolbox():
 
 BRASS, STEEL = material('brass', '#d9a441', 0.22, 1), material('steel', '#c9c4cd', 0.25, 1)
 
-scene.world = scene.world or bpy.data.worlds.new('studio')
-scene.world.use_nodes = True
-sky = next(n for n in scene.world.node_tree.nodes if n.type == 'BACKGROUND')
-sky.inputs['Color'].default_value = rgb('#d9c8e4')
-sky.inputs['Strength'].default_value = 0.4
-
-view = bpy.data.cameras.new('camera')
-view.sensor_width = 36
-camera = bpy.data.objects.new('camera', view)
-scene.collection.objects.link(camera)
-scene.camera = camera
-scene.render.engine = 'CYCLES'
-scene.cycles.device = 'CPU'
-scene.cycles.samples = args.samples
-scene.cycles.use_denoising = True
-scene.cycles.sample_clamp_indirect = 4
-scene.render.threads_mode, scene.render.threads = 'FIXED', 6
-scene.render.film_transparent = True
-scene.render.resolution_x, scene.render.resolution_y = args.width, round(args.width * 0.68)
-scene.render.resolution_percentage = 100
-scene.render.image_settings.file_format = 'WEBP'
-scene.render.image_settings.color_mode = 'RGBA'
-scene.render.image_settings.quality = 88
-scene.view_settings.view_transform = 'AgX'
-scene.view_settings.look = 'AgX - Punchy'
-scene.view_settings.exposure = 0.6
-
 # name: (build, lens, camera position, point it looks at)
 objects = {
     'phone': (phone, 83, (4.4, -9.6, 3.0), (0, 0, 0)),
     'toolbox': (toolbox, 80, (-4.4, -10.2, 3.9), (0, 0, 0.16)),
 }
+camera = studio(args.width, round(args.width * 0.68), args.samples)
 out = Path(args.out).resolve()
 out.mkdir(parents=True, exist_ok=True)
 for name in args.only.split(','):
-    for item in [o for o in bpy.data.objects if o.name != camera.name]:
-        bpy.data.objects.remove(item, do_unlink=True)
-    build, view.lens, place, aim = objects[name]
+    clear(camera)
+    build, *shot = objects[name]
     build()
-    light((-4, -5, 6), 640, '#fff1e2', 3)
-    light((5, -4, 1), 160, '#ffb7a6', 4)
-    light((3, 5, 5), 420, '#c9a4ff', 3)
-    camera.location = place
-    camera.rotation_euler = (Vector(aim) - Vector(place)).to_track_quat('-Z', 'Y').to_euler()
+    three_lights()
+    point(camera, *shot)
     scene.render.filepath = str(out / f'{name}.webp')
     bpy.ops.render.render(write_still=True)
     print('RENDERED', name, flush=True)
