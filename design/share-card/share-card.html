@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  The picture shown when someone shares a link to the site. Render it from the project root:
+  msedge --headless=new --hide-scrollbars --allow-file-access-from-files --force-color-profile=srgb --window-size=1200,630 --screenshot=card.png design/share-card/share-card.html
+  Then save card.png as a JPEG in public/og.jpg.
+-->
+<html lang="en">
+  <meta charset="utf-8" />
+  <style>
+    @font-face { font-family: Archivo; src: url(../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2); font-weight: 100 900; font-stretch: 62% 125%; }
+    * { margin: 0; box-sizing: border-box; }
+    body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #2a122d; color: #fff; font-family: Archivo; }
+    .headline { font-stretch: 118%; font-weight: 750; letter-spacing: -0.02em; }
+    .logo { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 14px; font-size: 34px; }
+    h1 { position: absolute; left: 64px; top: 188px; font-size: 66px; line-height: 1.04; }
+    p { position: absolute; left: 64px; top: 508px; width: 420px; font-size: 29px; line-height: 1.3; font-weight: 500; color: #ffd3a1; }
+    .glow { position: absolute; left: 480px; top: -40px; width: 780px; height: 720px; background: radial-gradient(closest-side, rgb(255 122 102 / 0.5), transparent); }
+    .house { position: absolute; left: 478px; top: 96px; width: 722px; isolation: isolate; }
+    .house img { display: block; width: 100%; }
+    .house img + img { position: absolute; inset: 0; mix-blend-mode: lighten; }
+  </style>
+  <div class="glow"></div>
+  <div class="house">
+    <img src="../../public/house/dark.webp" /><img src="../../public/house/loft.webp" /><img src="../../public/house/bedroom.webp" /><img src="../../public/house/bathroom.webp" /><img src="../../public/house/living.webp" /><img src="../../public/house/hall.webp" /><img src="../../public/house/kitchen.webp" /><img src="../../public/house/outside.webp" />
+  </div>
+  <div class="logo headline">
+    <svg viewBox="0 0 24 24" width="46" stroke-width="4.5" stroke-linecap="round"><path d="M4 5h16M4 19h16" stroke="#fff" /><path d="M4 12h16" stroke="#ff7a66" /></svg>
+    Electrolyte
+  </div>
+  <h1 class="headline">Good light<br />starts with<br />good wiring</h1>
+  <p>An electrician for homes and small businesses</p>
+</html>
