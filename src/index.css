@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
 
+/* Large screens that are also tall enough for long content in a pinned section. */
+@custom-variant roomy (@media (min-width: 64rem) and (min-height: 40rem));
+
 @theme {
   /* Only the colours below exist, so off-palette classes do nothing. */
   --color-*: initial;

@@ -1,15 +1,27 @@
-import { motion, useReducedMotion } from 'motion/react'
-import { useRef, useState, type ComponentType } from 'react'
+import {
+  easeInOut,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'motion/react'
+import { useRef, useState, type ComponentType, type PointerEvent } from 'react'
 import { useReplay } from '../../shared/ui/useReplay'
 import { BuzzArt, FlickerArt, OverloadArt, ScorchArt, type ArtProps } from './WarningSignArt'
 
-const signs: { title: string; text: string; advice: string; Art: ComponentType<ArtProps>; colours: string }[] = [
+type Sign = { title: string; text: string; advice: string; Art: ComponentType<ArtProps>; colours: string }
+
+const signs: Sign[] = [
   {
     title: 'Lights that flicker',
     text: 'If a new bulb flickers too, the fitting or the wiring could be loose.',
     advice: 'Leave it switched off until it has been checked.',
     Art: FlickerArt,
-    colours: 'bg-ink text-white',
+    colours: 'bg-brand text-white [&_:focus-visible]:outline-white',
   },
   {
     title: 'Marks around a socket',
@@ -23,7 +35,7 @@ const signs: { title: string; text: string; advice: string; Art: ComponentType<A
     text: 'Leads plugged into leads can overheat.',
     advice: 'Extra sockets fix that.',
     Art: OverloadArt,
-    colours: 'bg-brand text-white',
+    colours: 'bg-ink text-white [&_:focus-visible]:outline-white',
   },
   {
     title: 'Buzzing or crackling',
@@ -34,73 +46,154 @@ const signs: { title: string; text: string; advice: string; Art: ComponentType<A
   },
 ]
 
+// How far through the section each quarter turn starts and ends. The carousel rests in between.
+const scrolled = [0, 0.1, 0.26, 0.38, 0.54, 0.66, 0.82, 1]
+const turned = [0, 0, 1, 1, 2, 2, 3, 3]
+const rests = [0.05, 0.32, 0.6, 0.9]
+
 const ease = 'duration-600 ease-[cubic-bezier(0.3,0,0.1,1)] motion-reduce:transition-none'
 
-/** Four panels share the space. The open one grows and shows its fault happening. */
-export function WarningSigns() {
-  const [open, setOpen] = useState(0)
-  const panels = useRef<HTMLUListElement>(null)
-  const raised = useReplay(panels, 0.25)
-  const still = useReducedMotion()
+type ModelProps = {
+  sign: Sign
+  index: number
+  turn: MotionValue<number>
+  leanX: MotionValue<number>
+  leanY: MotionValue<number>
+  live: boolean
+  onChoose: () => void
+}
+
+/** One model on the carousel. Its place, size and angle all follow how far the carousel has turned. */
+function Model({ sign: { Art }, index, turn, leanX, leanY, live, onChoose }: ModelProps) {
+  const angle = useTransform(turn, (value) => ((index - value) * Math.PI) / 2)
+  // Depth runs from 1 at the front to -1 at the back.
+  const depth = useTransform(angle, Math.cos)
+  const left = useTransform(() => `${50 + Math.sin(angle.get()) * 39 + Math.max(0, -depth.get()) * 21}%`)
+  const top = useTransform(depth, (near) => `${40 + 22.5 * near - 6.5 * near * near}%`)
+  const scale = useTransform(depth, (near) => (near > 0 ? 0.36 + 0.64 * near ** 1.3 : 0.36 + 0.12 * near))
+  const zIndex = useTransform(depth, (near) => Math.round(near * 10) + 10)
+  const rotateY = useTransform(() => leanY.get() + Math.sin(angle.get()) * -38)
 
   return (
-    <section id="warning-signs" aria-labelledby="warning-signs-title" className="bg-panel py-20 lg:py-32">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <h2 id="warning-signs-title" className="type-headline max-w-[18ch] text-display text-balance">
-          Four signs your wiring needs a look
-        </h2>
-        <ul ref={panels} className="mt-10 flex h-[46rem] flex-col gap-3 lg:mt-14 lg:h-[36rem] lg:flex-row lg:gap-4">
-          {signs.map(({ title, text, advice, Art, colours }, index) => {
-            const active = index === open
-            return (
-              <li key={title} className={`min-h-0 min-w-0 basis-0 transition-[flex-grow] ${ease} ${active ? 'grow-[4.4] lg:grow-[3]' : 'grow'}`}>
-                <motion.div
-                  initial={false}
-                  animate={raised ? { y: 0, opacity: 1 } : { y: 180, opacity: 0 }}
-                  transition={raised ? { type: 'spring', stiffness: 110, damping: 16, delay: index * 0.1 } : { duration: 0 }}
-                  onPointerEnter={(event) => event.pointerType === 'mouse' && setOpen(index)}
-                  className={`relative flex h-full flex-col justify-end overflow-hidden rounded-3xl p-5 lg:p-7 ${colours}`}
+    <motion.div
+      style={{ left, top, scale, zIndex, rotateX: leanX, rotateY, x: '-50%', y: '-50%' }}
+      onClick={onChoose}
+      className="absolute aspect-square w-[min(78cqw,86cqh,34rem)] cursor-pointer"
+    >
+      <Art live={live} />
+    </motion.div>
+  )
+}
+
+/** The section stays put while the page scrolls, and scrolling turns a carousel of four 3D models. */
+export function WarningSigns() {
+  const section = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(0)
+  const onScreen = useReplay(stage, 0.3)
+  const still = useReducedMotion()
+
+  const { scrollYProgress: arriving } = useScroll({ target: section, offset: ['start end', 'start start'] })
+  const { scrollYProgress: through } = useScroll({ target: section, offset: ['start start', 'end end'] })
+  const quarter = useTransform(through, scrolled, turned, { ease: easeInOut })
+  // The carousel is already turning as the section comes into view.
+  const aim = useTransform(() => (still ? Math.round(quarter.get()) : quarter.get() - (1 - arriving.get()) * 0.8))
+  const smooth = useSpring(aim, { stiffness: 140, damping: 26 })
+  const turn = still ? aim : smooth
+  useMotionValueEvent(turn, 'change', (value) => setOpen(Math.min(signs.length - 1, Math.max(0, Math.round(value)))))
+
+  const goTo = (index: number) => {
+    if (!section.current) return
+    const { top, height } = section.current.getBoundingClientRect()
+    scrollTo({ top: scrollY + top + (height - innerHeight) * rests[index], behavior: still ? 'instant' : 'smooth' })
+  }
+
+  // The models lean towards the mouse, which gives the flat renders some depth.
+  const leanX = useSpring(useMotionValue(0), { stiffness: 90, damping: 16 })
+  const leanY = useSpring(useMotionValue(0), { stiffness: 90, damping: 16 })
+  const lean = (event: PointerEvent<HTMLElement>) => {
+    if (still || event.pointerType !== 'mouse' || !stage.current) return
+    const { left, top, width, height } = stage.current.getBoundingClientRect()
+    leanY.set(Math.max(-1, Math.min(1, (event.clientX - left) / width - 0.5)) * 22)
+    leanX.set(Math.max(-1, Math.min(1, (event.clientY - top) / height - 0.5)) * -14)
+  }
+  const settle = () => {
+    leanX.set(0)
+    leanY.set(0)
+  }
+
+  return (
+    <section ref={section} id="warning-signs" aria-labelledby="warning-signs-title" className="relative h-[340svh]">
+      <div
+        onPointerMove={lean}
+        onPointerLeave={settle}
+        className={`sticky top-0 h-svh overflow-hidden transition-colors duration-700 motion-reduce:transition-none ${signs[open].colours}`}
+      >
+        <div className="mx-auto flex h-full max-w-7xl flex-col px-5 pt-8 pb-24 sm:px-8 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-10 md:py-0">
+          <h2 id="warning-signs-title" className="type-headline relative z-20 text-display text-balance md:col-start-1 md:row-start-2">
+            Four signs your wiring needs a look
+          </h2>
+
+          <div
+            ref={stage}
+            aria-hidden="true"
+            style={{ perspective: 1100 }}
+            className="[container-type:size] relative -mx-5 min-h-0 flex-1 mask-[linear-gradient(transparent,black_14%)] select-none sm:-mx-8 md:col-start-2 md:row-span-4 md:row-start-1 md:mx-0 md:my-auto md:h-[min(42rem,100%)] md:mask-none"
+          >
+            {signs.map((sign, index) => (
+              <Model
+                key={sign.title}
+                sign={sign}
+                index={index}
+                turn={turn}
+                leanX={leanX}
+                leanY={leanY}
+                live={index === open && onScreen && !still}
+                onChoose={() => goTo(index)}
+              />
+            ))}
+          </div>
+
+          {/* Large screens list all four signs. Smaller ones show the current sign only. */}
+          <ul className="relative z-20 grid md:col-start-1 md:row-start-3 md:mt-6 roomy:block roomy:min-h-[23rem]">
+            {signs.map(({ title, text, advice }, index) => {
+              const active = index === open
+              return (
+                <li
+                  key={title}
+                  className={`col-start-1 row-start-1 transition-opacity motion-reduce:transition-none roomy:pointer-events-auto roomy:opacity-100 ${active ? 'delay-200 duration-300' : 'pointer-events-none opacity-0 duration-200'}`}
                 >
-                  <svg
-                    viewBox="0 0 200 150"
-                    aria-hidden="true"
-                    className={`absolute w-72 -translate-x-1/2 -translate-y-1/2 overflow-visible transition-[left,top,scale] ${ease} ${
-                      active
-                        ? 'top-[31%] left-[62%] scale-100 lg:top-[36%] lg:left-[62%] lg:scale-140'
-                        : 'top-1/2 left-[84%] scale-35 lg:top-[36%] lg:left-1/2 lg:scale-70'
-                    }`}
-                  >
-                    <Art live={active && raised && !still} />
-                  </svg>
-                  <h3 className={`relative origin-bottom-left transition-[scale] ${ease} ${active ? 'lg:scale-150' : ''}`}>
+                  <h3>
                     <button
                       type="button"
                       aria-expanded={active}
                       aria-controls={`warning-sign-${index}`}
-                      onClick={() => setOpen(index)}
-                      onFocus={() => setOpen(index)}
-                      className="type-headline block w-[13rem] cursor-pointer text-left text-xl leading-tight after:absolute after:-inset-[60rem] lg:w-[8.5rem] xl:text-2xl xl:leading-tight"
+                      onClick={() => goTo(index)}
+                      onFocus={(event) => event.currentTarget.matches(':focus-visible') && goTo(index)}
+                      className={`type-headline block origin-left cursor-pointer py-2.5 text-left text-[1.4rem] leading-tight transition-[scale,opacity] sm:text-2xl lg:py-3 xl:text-[1.75rem] ${ease} ${
+                        active ? 'roomy:scale-115' : 'roomy:opacity-75 roomy:hover:opacity-100'
+                      }`}
                     >
                       {title}
                     </button>
                   </h3>
                   <div
                     id={`warning-sign-${index}`}
-                    className={`relative grid transition-[grid-template-rows,opacity,visibility] ${ease} ${
-                      active ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'
+                    className={`grid transition-[grid-template-rows,opacity,visibility] ${ease} ${
+                      active ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[1fr] roomy:grid-rows-[0fr] roomy:opacity-0'
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="w-[min(25rem,calc(100vw-5rem))] pt-3 text-lg lg:pt-5">
+                      <p className="max-w-[36ch] pb-4 text-lg lg:pt-1 lg:text-xl">
                         {text} <strong className="font-bold">{advice}</strong>
                       </p>
                     </div>
                   </div>
-                </motion.div>
-              </li>
-            )
-          })}
-        </ul>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </div>
     </section>
   )

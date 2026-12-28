@@ -1,25 +1,55 @@
-import { motion, type TargetAndTransition } from 'motion/react'
+import { motion, useReducedMotion, type TargetAndTransition } from 'motion/react'
 
-// Each drawing shows its fault happening while `live` is on.
+// Each sign is two renders of one 3D model, calm and faulty, laid on top of each other.
+// Fading between them shows the fault happening. The images come from design/signs/signs.py.
 
 export type ArtProps = { live: boolean }
 
-const loop = (animation: TargetAndTransition, duration: number, delay = 0): TargetAndTransition => ({
+const loop = (animation: TargetAndTransition, duration: number, repeatDelay = 0): TargetAndTransition => ({
   ...animation,
-  transition: { duration, delay, repeat: Infinity, ease: 'easeInOut' },
+  transition: { duration, repeatDelay, repeat: Infinity, ease: 'easeInOut' },
 })
+
+type ModelProps = { name: string; fault: TargetAndTransition }
+
+function Model({ name, fault }: ModelProps) {
+  const image = { width: 720, height: 720, alt: '', loading: 'lazy', className: 'absolute inset-0 size-full' } as const
+  return (
+    <>
+      <img src={`/signs/${name}-calm.webp`} {...image} />
+      <motion.img src={`/signs/${name}-fault.webp`} {...image} initial={false} animate={fault} />
+    </>
+  )
+}
+
+/** Soft puffs that drift up from a point given in percentages of the picture. */
+function Smoke({ live, left, top, colour }: ArtProps & { left: string; top: string; colour: string }) {
+  if (!live) return null
+  return [0, 1, 2, 3].map((puff) => (
+    <motion.span
+      key={puff}
+      style={{ left, top }}
+      className={`absolute size-[16%] rounded-full blur-md ${colour}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: [0, 0.4, 0], y: ['0%', '-330%'], x: ['-50%', puff % 2 ? '10%' : '-120%'], scale: [0.5, 2.1] }}
+      transition={{ duration: 3.4, delay: 0.8 + puff * 0.85, repeat: Infinity, ease: 'easeOut' }}
+    />
+  ))
+}
 
 export function FlickerArt({ live }: ArtProps) {
   // Uneven dips, kept slow enough to be safe for people sensitive to flashing.
-  const unsteady = live ? loop({ opacity: [1, 0.35, 0.9, 0.9, 0.15, 1, 1] }, 2.6) : { opacity: 0.35 }
+  const unsteady = live ? loop({ opacity: [1, 0.25, 0.95, 0.95, 0.05, 1, 1] }, 2.6) : { opacity: 0 }
   return (
     <>
-      <motion.circle cx="100" cy="92" r="66" className="fill-glow/20" animate={unsteady} />
-      <path d="M100 -200 V38" strokeWidth="4" className="stroke-line" />
-      <rect x="88" y="34" width="24" height="20" rx="4" className="fill-line" />
-      <path d="M100 52 c26 0 40 18 40 38 c0 24 -18 40 -40 40 c-22 0 -40 -16 -40 -40 c0 -20 14 -38 40 -38Z" className="fill-muted" />
-      <motion.path d="M100 52 c26 0 40 18 40 38 c0 24 -18 40 -40 40 c-22 0 -40 -16 -40 -40 c0 -20 14 -38 40 -38Z" className="fill-glow" animate={unsteady} />
-      <path d="M84 94 l8 -14 l8 18 l8 -18 l8 14" fill="none" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" className="stroke-accent-dark" />
+      <motion.span
+        className="absolute inset-[-12%] top-[14%] rounded-full bg-[radial-gradient(closest-side,rgb(255_190_120/0.5),transparent)]"
+        initial={false}
+        animate={unsteady}
+      />
+      {/* carries the cord on past the top of the picture, in the colours it was rendered in */}
+      <span className="absolute bottom-[99.5%] left-1/2 h-[60rem] w-[1.95%] -translate-x-1/2 bg-linear-to-r from-[#bfb3b3] via-[#bdb0ab] to-[#a58e95]" />
+      <Model name="bulb" fault={unsteady} />
     </>
   )
 }
@@ -27,30 +57,8 @@ export function FlickerArt({ live }: ArtProps) {
 export function ScorchArt({ live }: ArtProps) {
   return (
     <>
-      <rect x="50" y="26" width="100" height="100" rx="14" className="fill-white" />
-      <circle cx="100" cy="76" r="33" className="fill-panel" />
-      <motion.g
-        style={{ transformOrigin: '113px 76px' }}
-        initial={false}
-        animate={live ? { scale: [0.3, 1.15], transition: { duration: 2.2, ease: 'easeOut' } } : { scale: 0.6 }}
-      >
-        <ellipse cx="120" cy="66" rx="27" ry="34" transform="rotate(28 120 66)" className="fill-muted/40" />
-        <ellipse cx="117" cy="70" rx="17" ry="22" transform="rotate(28 117 70)" className="fill-ink/60" />
-      </motion.g>
-      <circle cx="87" cy="76" r="5" className="fill-ink" />
-      <circle cx="113" cy="76" r="6" className="fill-ink" />
-      {['M112 58 q-12 -16 0 -30 q12 -14 0 -30', 'M126 52 q-10 -14 2 -26 q10 -12 0 -26', 'M99 54 q-12 -12 -2 -24 q8 -12 0 -24'].map((smoke, index) => (
-        <motion.path
-          key={smoke}
-          d={smoke}
-          fill="none"
-          strokeWidth="6"
-          strokeLinecap="round"
-          className="stroke-ink"
-          initial={{ opacity: 0 }}
-          animate={live ? loop({ opacity: [0, 0.5, 0], y: [14, -14] }, 2.4, 0.7 + index * 0.7) : { opacity: 0, y: 0 }}
-        />
-      ))}
+      <Model name="socket" fault={live ? { opacity: [0, 1], transition: { duration: 2.4, ease: 'easeIn' } } : { opacity: 1 }} />
+      <Smoke live={live} left="60%" top="40%" colour="bg-ink" />
     </>
   )
 }
@@ -58,39 +66,25 @@ export function ScorchArt({ live }: ArtProps) {
 export function OverloadArt({ live }: ArtProps) {
   return (
     <>
-      <path d="M-120 128 q130 20 174 -24" fill="none" strokeWidth="6" className="stroke-line" />
-      <motion.rect x="26" y="66" width="156" height="58" rx="20" className="fill-accent" animate={live ? loop({ opacity: [0.15, 0.75, 0.15] }, 1.9) : { opacity: 0 }} />
-      <rect x="38" y="78" width="132" height="34" rx="10" className="fill-white" />
-      {[62, 104, 146].map((x, index) => (
-        <motion.g key={x} animate={live ? loop({ y: [0, -3, 0, -1.5, 0] }, 0.7, index * 0.2) : { y: 0 }}>
-          <path d={`M${x} 52 C${x} 10 ${x + (index - 1) * 60} 0 ${x + (index - 1) * 80} -120`} fill="none" strokeWidth="6" className="stroke-accent" />
-          <rect x={x - 14} y="48" width="28" height="38" rx="6" className="fill-accent" />
-        </motion.g>
-      ))}
+      <motion.span
+        className="absolute inset-x-[8%] top-[30%] h-[60%] rounded-full bg-[radial-gradient(closest-side,rgb(255_90_50/0.55),transparent)]"
+        initial={false}
+        animate={live ? loop({ opacity: [0.15, 1, 0.15] }, 2.2) : { opacity: 0 }}
+      />
+      <Model name="leads" fault={live ? loop({ opacity: [0.15, 1, 0.15] }, 2.2) : { opacity: 0.6 }} />
+      <Smoke live={live} left="46%" top="34%" colour="bg-muted" />
     </>
   )
 }
 
 export function BuzzArt({ live }: ArtProps) {
+  const still = useReducedMotion()
   return (
-    <>
-      {['M42 56 q-12 20 0 40 M158 56 q12 20 0 40', 'M26 46 q-20 30 0 60 M174 46 q20 30 0 60', 'M10 36 q-28 40 0 80 M190 36 q28 40 0 80'].map((wave, index) => (
-        <motion.path
-          key={wave}
-          d={wave}
-          fill="none"
-          strokeWidth="6"
-          strokeLinecap="round"
-          className="stroke-accent-dark"
-          initial={false}
-          animate={live ? loop({ opacity: [0, 1, 0] }, 1.2, index * 0.2) : { opacity: index === 0 ? 1 : 0 }}
-        />
-      ))}
-      <motion.g animate={live ? { x: [0, -1.6, 1.6, -1.2, 1.2, 0], transition: { duration: 0.22, repeat: Infinity, repeatDelay: 0.35 } } : { x: 0 }}>
-        <rect x="56" y="24" width="88" height="104" rx="14" className="fill-white" />
-        <rect x="80" y="44" width="40" height="64" rx="6" className="fill-line" />
-        <path d="M80 50 q0 -6 6 -6 h28 q6 0 6 6 v26 h-40Z" className="fill-panel" />
-      </motion.g>
-    </>
+    <motion.div
+      className="absolute inset-0"
+      animate={live && !still ? { x: [0, -2, 2, -1.5, 1.5, 0], rotate: [0, -0.5, 0.5, -0.3, 0.3, 0], transition: { duration: 0.24, repeat: Infinity, repeatDelay: 0.5 } } : { x: 0, rotate: 0 }}
+    >
+      <Model name="switch" fault={live ? loop({ opacity: [0, 1, 0.3, 1, 0] }, 0.9, 0.7) : { opacity: 0 }} />
+    </motion.div>
   )
 }
