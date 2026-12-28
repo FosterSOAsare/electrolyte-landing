@@ -1,11 +1,10 @@
-// This is a portfolio project: the business is fictional and every value here is invented.
-// The phone number is from the range Ofcom keeps for fiction, so it reaches nobody.
+// This is a portfolio project: the business is fictional and, apart from the phone number, every value here is invented.
 export const business = {
   name: 'Electrolyte',
   areas: 'Harrowmere, Eastvale and Little\u00a0Fenn',
   hours: 'Monday to Saturday, 7am\u00a0to\u00a07pm',
-  phone: '01632 960 427',
-  phoneHref: 'tel:+441632960427',
+  phone: '0780 885 945',
+  phoneHref: 'tel:0780885945',
   credentials: [
     { label: 'Licence', value: 'No. 40718' },
     { label: 'Insurance', value: '£5 million' },
