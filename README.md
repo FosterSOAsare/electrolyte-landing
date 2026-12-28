@@ -2,6 +2,8 @@
 
 A website for a fictional electrician, built as a portfolio project. The lamp in the header assembles itself as you scroll, the house has working light switches, and four 3D models show the warning signs of bad wiring.
 
+**[See it live](https://electrolyte-landing.vercel.app/)**
+
 ![The Electrolyte homepage on desktop and phone, with a coral lamp lighting a kitchen](docs/images/home.jpg)
 
 ## What's on the page
@@ -82,7 +84,7 @@ src/features/<feature>/ui    Components, grouped by feature
 src/features/shared          Buttons, fields and data used across features
 src/index.css                Colours, type and other design tokens
 public                       Photos and rendered images
-design                       Blender scripts that make the rendered images
+design                       Blender scripts for the rendered images, and the share card
 docs/images                  Pictures for this README
 ```
 
