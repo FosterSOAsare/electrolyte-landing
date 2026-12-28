@@ -3,12 +3,12 @@ import { useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useReplay } from '../../shared/ui/useReplay'
 import { rooms, type RoomId } from '../data/rooms'
-import { HouseIllustration } from './HouseIllustration'
+import { HouseScene } from './HouseScene'
 
 const sweep: RoomId[] = ['hall', 'living', 'kitchen', 'bathroom', 'bedroom', 'loft', 'outside']
 const startLit: RoomId[] = ['hall', 'living']
 
-/** Choosing a room switches its light on or off, along with its cable, and lists the work done there. */
+/** Choosing a room switches its lights on or off and lists the work done there. */
 export function HouseMap() {
   const [selected, setSelected] = useState<RoomId>('living')
   const [lit, setLit] = useState<ReadonlySet<RoomId>>(new Set(startLit))
@@ -45,8 +45,8 @@ export function HouseMap() {
 
   return (
     <div ref={map} className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-      <div className="-mx-5 sm:mx-0 lg:col-span-8">
-        <HouseIllustration lit={lit} selected={selected} onSelect={toggle} />
+      <div className="-mx-5 sm:-mx-8 lg:col-span-8 lg:-mr-4 lg:-ml-20">
+        <HouseScene lit={lit} onSelect={toggle} />
       </div>
       <div className="lg:col-span-4">
         <div role="group" aria-label="Room lights" className="flex flex-wrap gap-2">
