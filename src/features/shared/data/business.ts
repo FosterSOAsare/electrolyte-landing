@@ -12,6 +12,8 @@ export const business = {
     { label: 'Trading since', value: '[year]' },
     { label: 'Guarantee', value: '[length of guarantee]' },
   ],
+  // Invented for the portfolio, like the reviews below.
+  metrics: { jobs: '1,240', rating: '4.9', firstVisit: '9 in 10' },
   // Invented for the portfolio. Never publish these for a real business.
   reviews: [
     {

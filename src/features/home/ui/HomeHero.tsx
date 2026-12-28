@@ -16,6 +16,20 @@ function LampUnavailable({ onBuiltChange }: LampProps) {
   return null
 }
 
+/** A number in the description. It lights up with the lamp. */
+function Metric({ lit, order, children }: { lit: boolean; order: number; children: string }) {
+  return (
+    <strong
+      style={{ transitionDelay: lit ? `${300 + order * 260}ms` : '0ms' }}
+      className={`type-headline text-[1.3em] whitespace-nowrap transition-[color,text-shadow] duration-500 motion-reduce:transition-none ${
+        lit ? 'text-glow [text-shadow:0_0_1.1em_var(--color-accent)]' : 'text-white'
+      }`}
+    >
+      {children}
+    </strong>
+  )
+}
+
 const links = [
   { href: '#services', label: 'Services' },
   { href: '#fault-finder', label: 'Fault finder' },
@@ -94,9 +108,11 @@ export function HomeHero() {
             <h1 className="type-headline max-w-[13ch] text-[clamp(2.9rem,6.6vw,6rem)] leading-[0.98]">
               Good light starts with good wiring
             </h1>
-            <p className="mt-6 max-w-[44ch] text-lg sm:text-xl">
-              Electricians for homes and small businesses in {business.town}. Repairs, rewiring,
-              lighting and EV chargers.
+            <p className="mt-6 max-w-[46ch] text-lg text-pretty sm:text-xl">
+              Repairs, rewiring, lighting and EV chargers for homes and small businesses.{' '}
+              <Metric lit={lightsOn} order={0}>{business.metrics.jobs}</Metric> jobs finished, rated{' '}
+              <Metric lit={lightsOn} order={1}>{business.metrics.rating}</Metric> out of&nbsp;5, and{' '}
+              <Metric lit={lightsOn} order={2}>{business.metrics.firstVisit}</Metric> faults fixed on the first visit.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href={business.phoneHref} icon={Phone}>
