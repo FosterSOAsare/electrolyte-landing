@@ -68,8 +68,8 @@ function Model({ sign: { Art }, index, turn, leanX, leanY, live, onChoose }: Mod
   const angle = useTransform(turn, (value) => ((index - value) * Math.PI) / 2)
   // Depth runs from 1 at the front to -1 at the back.
   const depth = useTransform(angle, Math.cos)
-  const left = useTransform(() => `${50 + Math.sin(angle.get()) * 39 + Math.max(0, -depth.get()) * 21}%`)
-  const top = useTransform(depth, (near) => `${40 + 22.5 * near - 6.5 * near * near}%`)
+  const left = useTransform(() => `${50 + Math.sin(angle.get()) * 35 + Math.max(0, -depth.get()) * 18}%`)
+  const top = useTransform(depth, (near) => `${40 + 19.5 * near - 3.5 * near * near}%`)
   const scale = useTransform(depth, (near) => (near > 0 ? 0.36 + 0.64 * near ** 1.3 : 0.36 + 0.12 * near))
   const zIndex = useTransform(depth, (near) => Math.round(near * 10) + 10)
   const rotateY = useTransform(() => leanY.get() + Math.sin(angle.get()) * -38)
@@ -78,7 +78,7 @@ function Model({ sign: { Art }, index, turn, leanX, leanY, live, onChoose }: Mod
     <motion.div
       style={{ left, top, scale, zIndex, rotateX: leanX, rotateY, x: '-50%', y: '-50%' }}
       onClick={onChoose}
-      className="absolute aspect-square w-[min(66cqw,80cqh,34rem)] md:w-[min(78cqw,86cqh,34rem)] cursor-pointer"
+      className="absolute aspect-square w-[min(66cqw,80cqh,34rem)] md:w-[min(72cqw,86cqh,34rem)] cursor-pointer"
     >
       <Art live={live} />
     </motion.div>
@@ -138,7 +138,7 @@ export function WarningSigns() {
             ref={stage}
             aria-hidden="true"
             style={{ perspective: 1100 }}
-            className="[container-type:size] relative -mx-5 min-h-0 flex-1 mask-[linear-gradient(transparent,black_14%)] select-none sm:-mx-8 md:col-start-2 md:row-span-4 md:row-start-1 md:mx-0 md:my-auto md:h-[min(42rem,100%)] md:mask-none"
+            className="[container-type:size] relative -mx-5 min-h-0 flex-1 mask-[linear-gradient(transparent,black_7%)] select-none sm:-mx-8 md:col-start-2 md:row-span-4 md:row-start-1 md:mx-0 md:my-auto md:h-[min(42rem,100%)] md:mask-none"
           >
             {signs.map((sign, index) => (
               <Model
