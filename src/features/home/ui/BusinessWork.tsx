@@ -1,7 +1,8 @@
-import { motion, useInView, useReducedMotion, type Variants } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { motion, type Variants } from 'motion/react'
+import { useRef } from 'react'
 import { photos } from '../../shared/data/photos'
 import { Button } from '../../shared/ui/Button'
+import { useReplay } from '../../shared/ui/useReplay'
 
 const work = [
   { title: 'Shops and cafes', text: 'Display lighting, counters, and power for ovens and coffee machines.' },
@@ -29,17 +30,8 @@ const signFace = 'type-headline flex items-center justify-center rounded-xl px-5
 
 /** The sign flips to Open, then the lights come on across the room. It replays each time the section comes back. */
 export function BusinessWork() {
-  const still = useReducedMotion()
   const section = useRef<HTMLElement>(null)
-  const inFocus = useInView(section, { amount: 0.35 })
-  const onScreen = useInView(section)
-  const [open, setOpen] = useState(false)
-
-  // Closing waits until the section is fully off screen, so nobody sees the lights cut out.
-  useEffect(() => {
-    if (inFocus) setOpen(true)
-    else if (!onScreen) setOpen(false)
-  }, [inFocus, onScreen])
+  const open = useReplay(section, 0.35)
 
   return (
     <motion.section
@@ -47,8 +39,8 @@ export function BusinessWork() {
       id="business"
       aria-labelledby="business-title"
       className="py-20 lg:py-32"
-      initial={still ? 'shown' : 'hidden'}
-      animate={still || open ? 'shown' : 'hidden'}
+      initial={open ? 'shown' : 'hidden'}
+      animate={open ? 'shown' : 'hidden'}
     >
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
         <div className="grid grid-cols-5 gap-3 sm:gap-5 lg:col-span-7">
