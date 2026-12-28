@@ -10,6 +10,8 @@ type Step = {
   /** Where the scene sits inside the card on large screens. */
   stage: string
   shade?: boolean
+  /** A 3D object and a helpful extra, for the space above and below the text on large screens. */
+  aside?: { image: string; lead: string; points: string[] }
 }
 
 const steps: Step[] = [
@@ -19,6 +21,11 @@ const steps: Step[] = [
     Scene: ProblemScene,
     card: 'bg-accent text-ink',
     stage: 'lg:left-[44%]',
+    aside: {
+      image: '/cards/phone.webp',
+      lead: 'Good things to tell us',
+      points: ['What stopped', 'Since when', 'Your postcode'],
+    },
   },
   {
     title: 'Say yes to the price',
@@ -26,6 +33,11 @@ const steps: Step[] = [
     Scene: QuoteScene,
     card: 'bg-brand text-white',
     stage: 'lg:left-[44%]',
+    aside: {
+      image: '/cards/toolbox.webp',
+      lead: 'If we find something else',
+      points: ['We show you', 'New price', 'You decide'],
+    },
   },
   {
     title: 'Enjoy the light',
@@ -46,7 +58,7 @@ function visibleShare(card: HTMLElement) {
 
 type StepCardProps = { step: Step; index: number; progress: MotionValue<number> }
 
-function StepCard({ step: { title, text, Scene, card, stage, shade }, index, progress }: StepCardProps) {
+function StepCard({ step: { title, text, Scene, card, stage, shade, aside }, index, progress }: StepCardProps) {
   const slot = useRef<HTMLLIElement>(null)
   const [playing, setPlaying] = useState(false)
   const { scrollY } = useScroll()
@@ -86,9 +98,37 @@ function StepCard({ step: { title, text, Scene, card, stage, shade }, index, pro
         {shade && (
           <div className="absolute inset-y-0 left-0 hidden w-3/5 bg-linear-to-r from-ink/90 via-ink/45 to-ink/0 lg:block" />
         )}
-        <div className="relative order-1 p-5 sm:p-10 lg:max-w-[46%] lg:p-14">
-          <h3 className="type-headline text-[clamp(2.1rem,4.6vw,4.25rem)] leading-none text-balance">{title}</h3>
-          <p className="mt-3 max-w-[30ch] text-lg text-balance lg:mt-6 lg:text-xl">{text}</p>
+        <div className={`relative order-1 p-5 sm:p-10 lg:max-w-[46%] lg:p-12 ${aside ? 'lg:flex lg:h-full lg:flex-col' : ''}`}>
+          {aside && (
+            <motion.div
+              initial={false}
+              animate={playing ? { opacity: 1, x: 0, y: 0, rotate: 0 } : { opacity: 0, x: -90, y: 70, rotate: -14 }}
+              transition={playing ? { type: 'spring', stiffness: 120, damping: 13, delay: 0.15 } : { duration: 0 }}
+              className="hidden min-h-0 flex-1 lg:-mt-8 lg:-ml-5 lg:block"
+            >
+              <img src={aside.image} width={1100} height={748} alt="" loading="lazy" className="size-full object-contain object-left" />
+            </motion.div>
+          )}
+          <h3 className={`type-headline leading-none text-balance ${aside ? 'text-[clamp(2.1rem,3.9vw,3.5rem)]' : 'text-[clamp(2.1rem,4.6vw,4.25rem)]'}`}>{title}</h3>
+          <p className="mt-3 max-w-[30ch] text-lg text-balance lg:mt-4 lg:text-xl">{text}</p>
+          {aside && (
+            <div className="mt-5 hidden lg:block">
+              <p className="font-bold">{aside.lead}</p>
+              <ul className="mt-2.5 flex gap-2">
+                {aside.points.map((point, order) => (
+                  <motion.li
+                    key={point}
+                    initial={false}
+                    animate={playing ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.7 }}
+                    transition={playing ? { type: 'spring', stiffness: 320, damping: 20, delay: 0.6 + order * 0.14 } : { duration: 0 }}
+                    className="rounded-full bg-white px-3.5 py-1.5 font-medium whitespace-nowrap text-ink"
+                  >
+                    {point}
+                  </motion.li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </motion.div>
     </li>
