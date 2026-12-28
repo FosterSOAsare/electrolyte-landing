@@ -18,12 +18,11 @@ function sectionInView() {
 const spring = { type: 'spring', stiffness: 320, damping: 32 } as const
 
 /**
- * Floats over the page. It hides while the visitor scrolls down past the hero and comes back when they scroll up.
+ * Floats over the page and stays there while the visitor scrolls. Its space is --header in index.css.
  * On small screens the bar opens downwards into a menu.
  */
 export function SiteHeader() {
   const [solid, setSolid] = useState(false)
-  const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState<string>()
   const toggle = useRef<HTMLButtonElement>(null)
@@ -31,12 +30,8 @@ export function SiteHeader() {
   const { scrollY } = useScroll()
 
   useMotionValueEvent(scrollY, 'change', (y) => {
-    const moved = y - (scrollY.getPrevious() ?? 0)
-    const pastHero = (document.querySelector('main')?.getBoundingClientRect().top ?? 0) < 80
     setSolid(y > 40)
     setCurrent(sectionInView())
-    if (!pastHero || moved < -2) setHidden(false)
-    else if (moved > 2) setHidden(true)
   })
 
   useEffect(() => {
@@ -52,13 +47,7 @@ export function SiteHeader() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <motion.header
-        initial={false}
-        animate={{ y: hidden && !open ? '-190%' : '0%' }}
-        transition={spring}
-        onFocusCapture={() => setHidden(false)}
-        className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 text-white sm:px-5 sm:pt-4 [&_:focus-visible]:outline-white"
-      >
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 text-white sm:px-5 sm:pt-4 [&_:focus-visible]:outline-white">
         <div
           className={`pointer-events-auto mx-auto overflow-hidden rounded-[2rem] transition-[max-width,background-color,box-shadow] duration-500 motion-reduce:transition-none ${
             solid || open ? 'max-w-5xl bg-ink shadow-[0_12px_40px_rgb(42_18_45/0.35)] ring-1 ring-white/20' : 'max-w-7xl bg-ink/0'
@@ -154,7 +143,7 @@ export function SiteHeader() {
             )}
           </AnimatePresence>
         </div>
-      </motion.header>
+      </header>
     </MotionConfig>
   )
 }

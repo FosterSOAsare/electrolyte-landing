@@ -30,7 +30,14 @@
 
 @layer base {
   html {
-    scroll-padding-top: 1rem;
+    /* The height the floating site header takes up, with a little air below it. */
+    --header: 5.5rem;
+    scroll-padding-top: var(--header);
+  }
+
+  /* Sections already start with enough padding to clear the header. */
+  section[id] {
+    scroll-margin-top: calc(1rem - var(--header));
   }
 
   body {

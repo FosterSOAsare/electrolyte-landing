@@ -84,7 +84,7 @@ function StepCard({ step: { title, text, Scene, card, stage, shade, aside }, ind
       ref={slot}
       className="[@media(min-height:40rem)]:sticky"
       style={{
-        top: `calc((100svh - var(--bar) - var(--card) - ${steps.length - 1} * var(--peek)) / 2 + ${index} * var(--peek))`,
+        top: `calc(var(--header) + (100svh - var(--header) - var(--bar) - var(--card) - ${steps.length - 1} * var(--peek)) / 2 + ${index} * var(--peek))`,
         marginBottom: `calc(${covering} * var(--peek))`,
       }}
     >
@@ -150,7 +150,7 @@ export function HowItWorks() {
           <h2 id="how-it-works-title" className="type-headline max-w-[18ch] text-display text-balance">
             You'll know the price before we start
           </h2>
-          <ol ref={list} className="mt-10 flex flex-col gap-6 [--bar:4.75rem] [--card:clamp(31rem,100svh_-_8rem,39rem)] [--peek:0.75rem] lg:mt-14 lg:[--bar:0rem] lg:[--card:min(40rem,100svh_-_6rem)] lg:[--peek:1.75rem] [@media(min-height:40rem)]:gap-[30svh] [@media(min-height:40rem)]:after:content-['']">
+          <ol ref={list} className="mt-10 flex flex-col gap-6 [--bar:4.75rem] [--card:clamp(31rem,100svh_-_12.5rem,39rem)] [--peek:0.75rem] lg:mt-14 lg:[--bar:0rem] lg:[--card:clamp(31rem,100svh_-_9.5rem,40rem)] lg:[--peek:1.75rem] [@media(min-height:40rem)]:gap-[30svh] [@media(min-height:40rem)]:after:content-['']">
             {steps.map((step, index) => (
               <StepCard key={step.title} step={step} index={index} progress={scrollYProgress} />
             ))}

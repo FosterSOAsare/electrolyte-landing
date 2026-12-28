@@ -129,7 +129,7 @@ export function WarningSigns() {
         onPointerLeave={settle}
         className={`sticky top-0 h-dvh overflow-hidden transition-colors duration-700 motion-reduce:transition-none ${signs[open].colours}`}
       >
-        <div className="mx-auto flex h-full max-w-7xl flex-col px-5 pt-6 pb-[5.25rem] sm:px-8 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-10 md:py-0">
+        <div className="mx-auto flex h-full max-w-7xl flex-col px-5 pt-(--header) pb-[5.25rem] sm:px-8 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-10 md:pb-0">
           <h2 id="warning-signs-title" className="type-headline relative z-20 text-[min(1.85rem,7.8vw)] leading-[1.05] text-balance md:col-start-1 md:text-display md:row-start-2">
             Four signs your wiring needs a look
           </h2>
