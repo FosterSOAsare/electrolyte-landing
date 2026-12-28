@@ -1,16 +1,16 @@
-// This is a portfolio project: the business is fictional. Values in [brackets] are still placeholders.
+// This is a portfolio project: the business is fictional and every value here is invented.
+// The phone number is from the range Ofcom keeps for fiction, so it reaches nobody.
 export const business = {
   name: 'Electrolyte',
-  town: '[your town]',
-  areas: '[list the towns you cover]',
-  hours: '[your opening hours]',
-  phone: '000 000 0000',
-  phoneHref: 'tel:0000000000',
+  areas: 'Harrowmere, Eastvale and Little\u00a0Fenn',
+  hours: 'Monday to Saturday, 7am\u00a0to\u00a07pm',
+  phone: '01632 960 427',
+  phoneHref: 'tel:+441632960427',
   credentials: [
-    { label: 'Licence', value: '[licence number]' },
-    { label: 'Insurance', value: '[amount covered]' },
-    { label: 'Trading since', value: '[year]' },
-    { label: 'Guarantee', value: '[length of guarantee]' },
+    { label: 'Licence', value: 'No. 40718' },
+    { label: 'Insurance', value: '£5 million' },
+    { label: 'Trading since', value: '2009' },
+    { label: 'Guarantee', value: '6 years' },
   ],
   // Invented for the portfolio, like the reviews below.
   metrics: { jobs: '1,240', rating: '4.9', firstVisit: '9 in 10' },
