@@ -78,7 +78,7 @@ function Model({ sign: { Art }, index, turn, leanX, leanY, live, onChoose }: Mod
     <motion.div
       style={{ left, top, scale, zIndex, rotateX: leanX, rotateY, x: '-50%', y: '-50%' }}
       onClick={onChoose}
-      className="absolute aspect-square w-[min(78cqw,86cqh,34rem)] cursor-pointer"
+      className="absolute aspect-square w-[min(66cqw,80cqh,34rem)] md:w-[min(78cqw,86cqh,34rem)] cursor-pointer"
     >
       <Art live={live} />
     </motion.div>
@@ -123,14 +123,14 @@ export function WarningSigns() {
   }
 
   return (
-    <section ref={section} id="warning-signs" aria-labelledby="warning-signs-title" className="relative h-[340svh]">
+    <section ref={section} id="warning-signs" aria-labelledby="warning-signs-title" className="relative h-[340dvh]">
       <div
         onPointerMove={lean}
         onPointerLeave={settle}
-        className={`sticky top-0 h-svh overflow-hidden transition-colors duration-700 motion-reduce:transition-none ${signs[open].colours}`}
+        className={`sticky top-0 h-dvh overflow-hidden transition-colors duration-700 motion-reduce:transition-none ${signs[open].colours}`}
       >
-        <div className="mx-auto flex h-full max-w-7xl flex-col px-5 pt-8 pb-24 sm:px-8 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-10 md:py-0">
-          <h2 id="warning-signs-title" className="type-headline relative z-20 text-display text-balance md:col-start-1 md:row-start-2">
+        <div className="mx-auto flex h-full max-w-7xl flex-col px-5 pt-6 pb-[5.25rem] sm:px-8 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-10 md:py-0">
+          <h2 id="warning-signs-title" className="type-headline relative z-20 text-[min(1.85rem,7.8vw)] leading-[1.05] text-balance md:col-start-1 md:text-display md:row-start-2">
             Four signs your wiring needs a look
           </h2>
 
@@ -170,7 +170,7 @@ export function WarningSigns() {
                       aria-controls={`warning-sign-${index}`}
                       onClick={() => goTo(index)}
                       onFocus={(event) => event.currentTarget.matches(':focus-visible') && goTo(index)}
-                      className={`type-headline block origin-left cursor-pointer py-2.5 text-left text-[1.4rem] leading-tight transition-[scale,opacity] sm:text-2xl lg:py-3 xl:text-[1.75rem] ${ease} ${
+                      className={`type-headline block origin-left cursor-pointer py-1.5 text-left text-xl leading-tight md:py-2.5 transition-[scale,opacity] sm:text-2xl lg:py-3 xl:text-[1.75rem] ${ease} ${
                         active ? 'roomy:scale-115' : 'roomy:opacity-75 roomy:hover:opacity-100'
                       }`}
                     >
@@ -184,7 +184,7 @@ export function WarningSigns() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="max-w-[36ch] pb-4 text-lg lg:pt-1 lg:text-xl">
+                      <p className="max-w-[36ch] pb-3 text-base sm:text-lg md:pb-4 lg:pt-1 lg:text-xl">
                         {text} <strong className="font-bold">{advice}</strong>
                       </p>
                     </div>
