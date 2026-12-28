@@ -30,12 +30,6 @@ function Metric({ lit, order, children }: { lit: boolean; order: number; childre
   )
 }
 
-const links = [
-  { href: '#services', label: 'Services' },
-  { href: '#fault-finder', label: 'Fault finder' },
-  { href: '#how-it-works', label: 'How it works' },
-]
-
 function canShow3D() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   try {
@@ -62,11 +56,12 @@ export function HomeHero() {
   // The header stays in place while the lamp is built and lit, then the page moves on.
   // Short screens skip that, so nothing in the header is cut off.
   return (
-    <div ref={track} className={show3D ? 'bg-ink [@media(min-height:42rem)]:h-[255svh]' : ''}>
-      <header
+    <div id="top" ref={track} className={show3D ? 'bg-ink [@media(min-height:40rem)]:h-[255svh]' : ''}>
+      <section
+        aria-labelledby="hero-title"
         className={`isolate flex min-h-[min(100svh,58rem)] flex-col overflow-hidden bg-ink text-white [&_:focus-visible]:outline-white ${
           show3D
-            ? 'relative [@media(min-height:42rem)]:sticky [@media(min-height:42rem)]:top-0'
+            ? 'relative [@media(min-height:40rem)]:sticky [@media(min-height:40rem)]:top-0'
             : 'relative'
         }`}
       >
@@ -87,31 +82,14 @@ export function HomeHero() {
         )}
 
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 sm:px-8">
-          <div className="flex min-h-24 items-center justify-between gap-6">
-            <p className="type-headline text-2xl">{business.name}</p>
-            <nav aria-label="Main" className="hidden gap-9 md:flex">
-              {links.map(({ href, label }) => (
-                <a key={href} href={href} className="py-3 font-medium underline-offset-8 hover:underline">
-                  {label}
-                </a>
-              ))}
-            </nav>
-            <a
-              href={business.phoneHref}
-              className="rounded-full bg-ink/60 px-5 py-3 font-semibold tabular-nums hover:bg-ink"
-            >
-              {business.phone}
-            </a>
-          </div>
-
-          <div className="mt-auto pt-40 pb-10 lg:pb-16">
-            <h1 className="type-headline max-w-[13ch] text-[clamp(2.9rem,6.6vw,6rem)] leading-[0.98]">
+          <div className="mt-auto pt-48 pb-10 max-sm:[@media(max-height:42rem)]:pb-6 sm:pt-64 lg:pb-16">
+            <h1 id="hero-title" className="type-headline max-w-[13ch] text-[clamp(2.9rem,6.6vw,6rem)] leading-[0.98] max-sm:[@media(max-height:42rem)]:text-[2.5rem]">
               Good light starts with good wiring
             </h1>
             <p className="mt-6 max-w-[46ch] text-lg text-pretty sm:text-xl">
               Repairs, rewiring, lighting and EV chargers for homes and small businesses.{' '}
               <Metric lit={lightsOn} order={0}>{business.metrics.jobs}</Metric> jobs finished, rated{' '}
-              <Metric lit={lightsOn} order={1}>{business.metrics.rating}</Metric> out of&nbsp;5, and{' '}
+              <Metric lit={lightsOn} order={1}>{business.metrics.rating}</Metric>&nbsp;out&nbsp;of&nbsp;5, and{' '}
               <Metric lit={lightsOn} order={2}>{business.metrics.firstVisit}</Metric> faults fixed on the first visit.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -124,7 +102,7 @@ export function HomeHero() {
             </div>
           </div>
         </div>
-      </header>
+      </section>
     </div>
   )
 }

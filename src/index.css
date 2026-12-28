@@ -27,7 +27,7 @@
 
 @layer base {
   html {
-    scroll-padding-top: 3.5rem;
+    scroll-padding-top: 1rem;
   }
 
   body {

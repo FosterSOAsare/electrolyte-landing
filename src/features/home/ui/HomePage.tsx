@@ -12,6 +12,7 @@ import { HowItWorks } from './HowItWorks'
 import { MobileCallBar } from './MobileCallBar'
 import { Questions } from './Questions'
 import { Reviews } from './Reviews'
+import { SiteHeader } from './SiteHeader'
 import { WarningSigns } from './WarningSigns'
 
 export function HomePage() {
@@ -20,6 +21,7 @@ export function HomePage() {
   return (
     <>
       <title>Electrolyte | Electrician for homes and small businesses</title>
+      <SiteHeader />
       <HomeHero />
       <main>
         <Credentials />
