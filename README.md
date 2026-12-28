@@ -26,6 +26,12 @@ A carousel that turns with the scroll. Each model shows its fault when it reache
 
 ![The carousel turning from a flickering bulb to a scorched socket](docs/images/carousel.gif)
 
+### Open for business
+
+The sign flips to Open, then the lights come on across the room.
+
+![A dark restaurant lighting up from left to right](docs/images/business.gif)
+
 ### Services
 
 Each service has a 3D object with its own entrance. The objects turn with the scroll, or follow the mouse on a desktop.
