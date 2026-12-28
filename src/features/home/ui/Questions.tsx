@@ -1,5 +1,8 @@
 import { Plus } from 'lucide-react'
+import { motion } from 'motion/react'
+import { useRef } from 'react'
 import { photos } from '../../shared/data/photos'
+import { useReplay } from '../../shared/ui/useReplay'
 
 const questions = [
   { question: 'What affects the price?', answer: 'Mostly the size of the job, how easy the wiring is to reach, the age of what is already there, and the fittings you choose. Photos help us give you a closer price sooner.' },
@@ -10,29 +13,50 @@ const questions = [
   { question: 'What should I do before you arrive?', answer: 'Clear the area around the socket, switch or fuse board, and note anything odd you have seen, heard or smelled.' },
 ]
 
+/** The light comes on in the photo, then the questions slide in. Answers open smoothly where the browser allows it. */
 export function Questions() {
+  const area = useRef<HTMLDivElement>(null)
+  const shown = useReplay(area, 0.3)
+
   return (
-    <section id="questions" aria-labelledby="questions-title" className="py-20 lg:py-32">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
-        <img
-          src={photos.lightSwitch.src}
-          alt={photos.lightSwitch.alt}
-          loading="lazy"
-          className="aspect-[4/3] w-full rounded-3xl object-cover lg:col-span-5 lg:aspect-[4/5]"
-        />
+    <section id="questions" aria-labelledby="questions-title" className="overflow-x-clip py-20 lg:py-32">
+      <div ref={area} className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-ink lg:col-span-5 lg:aspect-[4/5] lg:self-start">
+          <motion.img
+            src={photos.lightSwitch.src}
+            alt={photos.lightSwitch.alt}
+            initial={false}
+            animate={
+              shown
+                ? { scale: [1.12, 1.16, 1], filter: ['brightness(0.25)', 'brightness(0.25)', 'brightness(1)'] }
+                : { scale: 1.12, filter: 'brightness(0.25)' }
+            }
+            transition={shown ? { duration: 0.9, delay: 0.3, times: [0, 0.4, 1] } : { duration: 0 }}
+            className="absolute inset-0 size-full object-cover"
+          />
+        </div>
         <div className="lg:col-span-7">
           <h2 id="questions-title" className="type-headline text-display text-balance">
             Questions people ask us
           </h2>
-          <div className="mt-8 divide-y divide-line">
-            {questions.map(({ question, answer }) => (
-              <details key={question} name="questions" className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-heading font-semibold [&::-webkit-details-marker]:hidden">
+          <div className="mt-8 divide-y divide-line [interpolate-size:allow-keywords]">
+            {questions.map(({ question, answer }, index) => (
+              <motion.details
+                key={question}
+                name="questions"
+                initial={false}
+                animate={shown ? { x: 0, opacity: 1 } : { x: 90, opacity: 0 }}
+                transition={shown ? { type: 'spring', stiffness: 130, damping: 18, delay: 0.55 + index * 0.08 } : { duration: 0 }}
+                className="group details-content:h-0 details-content:overflow-clip details-content:transition-[height,content-visibility] details-content:duration-400 details-content:transition-discrete open:details-content:h-auto motion-reduce:details-content:transition-none"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-heading font-semibold transition-colors hover:text-brand [&::-webkit-details-marker]:hidden">
                   {question}
-                  <Plus aria-hidden="true" className="size-6 shrink-0 text-brand transition-transform group-open:rotate-45" />
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-panel text-brand transition-[rotate,background-color,color] duration-400 group-open:rotate-135 group-open:bg-accent group-open:text-ink motion-reduce:transition-none">
+                    <Plus aria-hidden="true" className="size-5" />
+                  </span>
                 </summary>
                 <p className="max-w-[60ch] pb-6 text-lg text-muted">{answer}</p>
-              </details>
+              </motion.details>
             ))}
           </div>
         </div>
