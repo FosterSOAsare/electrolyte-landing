@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { HouseMap } from '../../house-map/ui/HouseMap'
 import { FaultFinder } from '../../fault-finder/ui/FaultFinder'
+import { LoadingScreen } from '../../loading/ui/LoadingScreen'
 import type { Job } from '../../quote/data/jobs'
+import { photos } from '../../shared/data/photos'
 import { BusinessWork } from './BusinessWork'
 import { Credentials } from './Credentials'
 import { HomeFooter } from './HomeFooter'
@@ -15,12 +17,27 @@ import { ServicesSection } from './ServicesSection'
 import { SiteHeader } from './SiteHeader'
 import { WarningSigns } from './WarningSigns'
 
+function loadPicture(src: string) {
+  const picture = new Image()
+  picture.src = src
+  return picture.decode()
+}
+
+/** What the top of the page needs: the fonts, the photo and the 3D lamp. */
+const loadHero = () => [
+  document.fonts.load('750 1em "Archivo Variable"'),
+  loadPicture(photos.kitchenLighting.src),
+  loadPicture('/signs/bulb-fault.webp'),
+  import('./LampAssembly'),
+]
+
 export function HomePage() {
   const [job, setJob] = useState<Job>('Fault or power cut')
 
   return (
     <>
       <title>Electrolyte | Electrician for homes and small businesses</title>
+      <LoadingScreen load={loadHero} />
       <SiteHeader />
       <HomeHero />
       <main>
